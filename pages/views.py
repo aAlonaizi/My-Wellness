@@ -4,10 +4,14 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_safe
 
 from pages.forms import DailyLogForm, ExerciseForm, MealForm
 
+from . import advisor
 from .models import DailyLog, Exercise, Meal
 
 def home(request):
@@ -47,14 +51,51 @@ def daily_summary(meals, date):
 
 
 @login_required
+@never_cache
 def dashboard(request):
     user_meals = Meal.objects.filter(user=request.user)
     summary = daily_summary(user_meals, timezone.localdate())
     recent_meals = user_meals.order_by("-date", "-pk")[:5]
+    ai_advice = None
+    advice_source = None
+    advice_error = None
+    api_key = advisor.gemini_api_key()
+
+    if request.method == "POST":
+        mode = request.POST.get("mode")
+        if mode == "demo":
+            ai_advice = "Record an example meal in your log and see how the dashboard totals change."
+            advice_source = "Offline demo"
+        elif mode == "gemini":
+            if api_key:
+                try:
+                    ai_advice = advisor.get_gemini_advice(summary, api_key)
+                    advice_source = "Gemini"
+                except advisor.AdvisorError:
+                    advice_error = "Gemini is unavailable. Try again or use the offline demo."
+            else:
+                advice_error = "Gemini is not configured. Use the offline demo."
+        else:
+            return HttpResponseBadRequest("Choose an advice mode.")
+
     return render(request, "meals/dashboard.html", {
         "summary": summary,
         "recent_meals": recent_meals,
+        "gemini_enabled": bool(api_key),
+        "ai_advice": ai_advice,
+        "advice_source": advice_source,
+        "advice_error": advice_error,
     })
+
+
+@never_cache
+@require_safe
+def summary_api(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to view your summary."}, status=401)
+
+    user_meals = Meal.objects.filter(user=request.user)
+    return JsonResponse(daily_summary(user_meals, timezone.localdate()))
 
 
 def signup(request):

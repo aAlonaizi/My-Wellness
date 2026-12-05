@@ -21,3 +21,31 @@ python manage.py runserver
 4. ارجع إلى **Dashboard**. ستظهر `1100` سعرة مُسجّلة، و`900` متبقية من الهدف التعليمي الثابت، وتقدم `55%`. أضف وجبة بتاريخ أمس ولاحظ ظهورها في السجل الأخير من دون دخولها في مجموع اليوم.
 
 ابدأ شرح الكود من `pages/urls.py` ثم دالتي `dashboard` و`daily_summary` في `pages/views.py`. القالب `pages/templates/meals/dashboard.html` يعرض القيم بحلقة `for` وشريط `progress`، وتنسّقها قواعد CSS في `pages/static/css/dashboard.css`.
+
+## الجزء الثاني | JSON and Gemini
+
+انتقل إلى `ch9_p2` وأعد تشغيل الخادم. سجّل الدخول ثم افتح **View JSON Summary** في لوحة التحكم. يقرأ المسار `/api/summary/` بيانات الحساب الحالي ويعيدها عبر `JsonResponse`. جرّب فتح الرابط في نافذة خاصة لملاحظة استجابة JSON بحالة `401`.
+
+اضغط **Try Offline Demo** لعرض رد تعليمي جاهز. يعمل هذا الزر محليًا دون مفتاح أو اتصال خارجي. لعرض الاتصال الحقيقي من جهاز المدرّس، اضبط `GEMINI_API_KEY` في طرفية الخادم ثم شغّل Django منها. عند وجود المفتاح يظهر زر **Ask Gemini**. يمكن ضبط `GEMINI_MODEL` إذا احتجت نموذجًا مختلفًا.
+
+```bash
+# Bash or zsh. Enter the key when prompted.
+printf 'Gemini API key: '
+read -rs GEMINI_API_KEY
+printf '\n'
+export GEMINI_API_KEY
+python manage.py runserver
+```
+
+```powershell
+# Windows PowerShell. Enter the key when prompted.
+$geminiKey = Read-Host 'Gemini API key' -AsSecureString
+$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new('', $geminiKey).Password
+py manage.py runserver
+```
+
+تتبّع الطلب من نموذج POST في `dashboard.html` إلى `dashboard` في `views.py` ثم `get_gemini_advice` في `pages/advisor.py`. يستخدم المثال مفتاحًا من بيئة الخادم، ويرسل إلى Gemini عدد الوجبات ومجموع السعرات والهدف التعليمي فقط. يقرأ النص من `candidates[0].content.parts` ثم يعرضه القالب عبر `{{ ai_advice }}`. عند تعذّر الاتصال يظهر تنبيه ويبقى العرض المحلي متاحًا.
+
+[مرجع Gemini API](https://ai.google.dev/api/generate-content) · [نماذج Gemini المتاحة](https://ai.google.dev/gemini-api/docs/models)
+
+لتشغيل اختبارات الفصل استخدم `python manage.py test`.
