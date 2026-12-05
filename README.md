@@ -1,46 +1,23 @@
-# Branch 04 — Flexbox, Grid, and Responsive Layout
+# My Wellness — Chapter 9
 
-This branch is designed for Chapter 4 layout practice.
+## تشغيل المختبر | Lab setup
 
-## Main idea
-
-The HTML files are the same. The layout changes by switching the CSS file in the `<head>`.
-
-In `index.html`, use this line for the Flexbox version:
-
-```html
-<link rel="stylesheet" href="layout-flex.css">
-```
-
-Or use this line for the Grid version:
-
-```html
-<link rel="stylesheet" href="layout-grid.css">
-```
-
-For `pages/contact.html`, remember that the file is inside a subfolder, so the path starts with `../`:
-
-```html
-<link rel="stylesheet" href="../layout-flex.css">
-```
-
-or:
-
-```html
-<link rel="stylesheet" href="../layout-grid.css">
-```
-
-## What students should notice
-
-- Flexbox is useful for one-dimensional layouts: navbar rows, card rows, and alignment.
-- Grid is useful for two-dimensional layouts: cards arranged in rows and columns.
-- Media queries change the layout at different screen widths.
-- The same HTML can be displayed in different layouts by changing only the stylesheet.
-
-## Suggested Git branch name
+ابدأ من فرع `ch9_p1` في VS Code. هذا المثال يستخدم Python 3.12 أو أحدث وDjango 6.0.6. نفّذ الأوامر من المجلد الذي يحتوي على `manage.py`.
 
 ```bash
-git checkout -b ch4-flex-grid-layout
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py loaddata chapter9_categories
+python manage.py runserver
 ```
 
-Then copy the files from this folder into the project root, commit, and push.
+على Windows يمكنك استخدام `py`، وعلى macOS يمكنك استخدام `python3` حسب تثبيت المختبر. حمّل التصنيفات باستخدام `loaddata` عند الإعداد على قاعدة مختبر جديدة فقط، لأن الملف يحدد معرّفات التصنيفات مسبقًا. عند الانتقال بين جزأي الفصل في المجلد نفسه، ستجد بياناتك التجريبية نفسها.
+
+## الجزء الأول | Dashboard
+
+1. افتح [Sign Up](http://127.0.0.1:8000/signup/) وأنشئ حسابًا تجريبيًا.
+2. افتح [Dashboard](http://127.0.0.1:8000/dashboard/) لعرض الأرقام قبل إدخال البيانات.
+3. استخدم **Log a Meal** وأضف وجبتين بتاريخ اليوم في الكويت بصيغة `YYYY-MM-DD`، الأولى بسعرات `450` والثانية بسعرات `650`. اختر تصنيفًا لكل وجبة.
+4. ارجع إلى **Dashboard**. ستظهر `1100` سعرة مُسجّلة، و`900` متبقية من الهدف التعليمي الثابت، وتقدم `55%`. أضف وجبة بتاريخ أمس ولاحظ ظهورها في السجل الأخير من دون دخولها في مجموع اليوم.
+
+ابدأ شرح الكود من `pages/urls.py` ثم دالتي `dashboard` و`daily_summary` في `pages/views.py`. القالب `pages/templates/meals/dashboard.html` يعرض القيم بحلقة `for` وشريط `progress`، وتنسّقها قواعد CSS في `pages/static/css/dashboard.css`.

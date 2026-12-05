@@ -1,0 +1,5 @@
+[
+    {"model": "pages.category", "pk": 1, "fields": {"name": "Breakfast"}},
+    {"model": "pages.category", "pk": 2, "fields": {"name": "Lunch"}},
+    {"model": "pages.category", "pk": 3, "fields": {"name": "Dinner"}}
+]

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard - My Wellness{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block hero-h1 %}Wellness Dashboard{% endblock %}
+{% block hero-paragraph %}Today's meal summary · <time datetime="{{ summary.date }}">{{ summary.date }}</time>{% endblock %}
+{% block hero-button %}
+    <a class="btn" href="{% url 'log_meal' %}">Log a Meal</a>
+{% endblock %}
+
+{% block content %}
+<section class="page-section dashboard">
+    <dl class="dashboard-cards">
+        <div class="card"><dt>Calories logged</dt><dd>{{ summary.total_calories }} kcal</dd></div>
+        <div class="card"><dt>Example daily goal</dt><dd>{{ summary.goal }} kcal</dd></div>
+        <div class="card"><dt>Remaining</dt><dd>{{ summary.remaining }} kcal</dd></div>
+        <div class="card"><dt>Meals today</dt><dd>{{ summary.meal_count }}</dd></div>
+    </dl>
+
+    <section class="card">
+        <h2>Progress</h2>
+        <label for="calorie-progress">Progress towards the example goal: {{ summary.progress }}%</label>
+        <progress id="calorie-progress" value="{{ summary.progress }}" max="100">{{ summary.progress }}%</progress>
+        <p>{{ summary.message }}</p>
+    </section>
+
+    <section class="card">
+        <h2>Recent meals</h2>
+        <ul class="dashboard-meals">
+        {% for meal in recent_meals %}
+            <li>
+                <a href="{% url 'meal_detail' meal.pk %}">{{ meal.name }}</a>
+                · {{ meal.date|date:"Y-m-d" }} · {{ meal.calories }} kcal
+            </li>
+        {% empty %}
+            <li>No meals recorded yet.</li>
+        {% endfor %}
+        </ul>
+    </section>
+</section>
+{% endblock %}

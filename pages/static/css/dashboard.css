@@ -1,0 +1,27 @@
+.dashboard {
+    display: grid;
+    gap: 16px;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+}
+
+.dashboard-cards dd {
+    color: #1e3a8a;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.dashboard progress {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    accent-color: #0f766e;
+}
+
+.dashboard-meals {
+    padding-left: 1.4rem;
+}

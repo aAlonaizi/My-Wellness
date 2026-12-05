@@ -9,6 +9,7 @@
     <!-- Change only this line to compare the two layouts: -->
     <link rel="stylesheet" href="{% static 'css/layout-flex.css' %}">
     <!-- <link rel="stylesheet" href="{% static 'css/layout-grid.css' %}"> -->
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
     <div class="page-wrapper">

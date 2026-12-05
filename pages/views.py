@@ -3,6 +3,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
+from django.utils import timezone
 
 from pages.forms import DailyLogForm, ExerciseForm, MealForm
 
@@ -16,6 +18,44 @@ def about(request):
 
 def contact(request):
     return render(request, "contact.html")
+
+
+# Chapter 9: calculate the data in Python and display it in the template.
+def daily_summary(meals, date):
+    today_meals = meals.filter(date=date)
+    total_calories = today_meals.aggregate(total=Sum("calories", default=0))["total"]
+    goal = 2000  # A fixed classroom example.
+    remaining = max(goal - total_calories, 0)
+    progress = min(max(round(total_calories / goal * 100), 0), 100)
+
+    if total_calories > goal:
+        message = "The logged total is above the example goal."
+    elif total_calories == goal:
+        message = "The logged total reached the example goal."
+    else:
+        message = "The logged total is below the example goal."
+
+    return {
+        "date": date.isoformat(),
+        "meal_count": today_meals.count(),
+        "total_calories": total_calories,
+        "goal": goal,
+        "remaining": remaining,
+        "progress": progress,
+        "message": message,
+    }
+
+
+@login_required
+def dashboard(request):
+    user_meals = Meal.objects.filter(user=request.user)
+    summary = daily_summary(user_meals, timezone.localdate())
+    recent_meals = user_meals.order_by("-date", "-pk")[:5]
+    return render(request, "meals/dashboard.html", {
+        "summary": summary,
+        "recent_meals": recent_meals,
+    })
+
 
 def signup(request):
     if request.method == "POST":
